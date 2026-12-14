@@ -1,0 +1,722 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RAINWATCH AI | Integrated Rainfall Dashboard</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: #f1f5f9;
+        color: #172554;
+      }
+
+      /* NAVIGATION */
+      .navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 6%;
+        background: white;
+        box-shadow: 0 2px 12px #00000010;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .logo {
+        font-size: 24px;
+        font-weight: bold;
+        color: #1d4ed8;
+      }
+
+      .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .nav-links a:hover {
+        color: #2563eb;
+      }
+
+      /* HERO */
+      .hero {
+        min-height: 440px;
+        padding: 85px 7%;
+        display: flex;
+        align-items: center;
+        background: linear-gradient(120deg, #172554, #1d4ed8);
+        color: white;
+      }
+
+      .hero-content {
+        max-width: 800px;
+      }
+
+      .hero-tag {
+        display: inline-block;
+        background: #ffffff20;
+        padding: 10px 16px;
+        border-radius: 25px;
+        margin-bottom: 22px;
+        font-size: 13px;
+      }
+
+      .hero h1 {
+        font-size: 45px;
+        line-height: 1.2;
+        margin-bottom: 20px;
+      }
+
+      .hero p {
+        font-size: 17px;
+        line-height: 1.7;
+        color: #dbeafe;
+        margin-bottom: 28px;
+      }
+
+      .primary-btn {
+        display: inline-block;
+        background: white;
+        color: #1d4ed8;
+        padding: 14px 23px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;
+      }
+
+      /* COMMON SECTION */
+      .section {
+        padding: 65px 7%;
+      }
+
+      .section-heading {
+        text-align: center;
+        margin-bottom: 35px;
+      }
+
+      .section-heading h2 {
+        font-size: 29px;
+        margin-bottom: 12px;
+      }
+
+      .section-heading p {
+        color: #64748b;
+        line-height: 1.6;
+      }
+
+      /* STATISTICS */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 13px;
+        box-shadow: 0 4px 15px #0000000c;
+        border-left: 5px solid #2563eb;
+      }
+
+      .stat-card:nth-child(2) {
+        border-left-color: #0d9488;
+      }
+
+      .stat-card:nth-child(3) {
+        border-left-color: #8b5cf6;
+      }
+
+      .stat-card:nth-child(4) {
+        border-left-color: #f59e0b;
+      }
+
+      .stat-card p {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 12px;
+      }
+
+      .stat-card h2 {
+        font-size: 29px;
+        color: #1e40af;
+      }
+
+      /* TABLES */
+      .table-container {
+        background: white;
+        padding: 25px;
+        border-radius: 13px;
+        box-shadow: 0 4px 15px #0000000c;
+        overflow-x: auto;
+      }
+
+      .table-container h3 {
+        margin-bottom: 20px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+      }
+
+      th,
+      td {
+        padding: 14px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+      }
+
+      th {
+        background: #eff6ff;
+        color: #1e40af;
+      }
+
+      tr:hover {
+        background: #f8fafc;
+      }
+
+      .source-tag {
+        display: inline-block;
+        background: #dbeafe;
+        color: #1d4ed8;
+        padding: 5px 9px;
+        border-radius: 15px;
+        font-size: 12px;
+      }
+
+      .empty {
+        text-align: center;
+        color: #64748b;
+        padding: 25px;
+      }
+
+      /* GRAPHS */
+      .graph-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 22px;
+      }
+
+      .graph-card {
+        background: white;
+        padding: 20px;
+        border-radius: 13px;
+        box-shadow: 0 4px 15px #0000000c;
+        min-width: 0;
+      }
+
+      .graph-card h3 {
+        color: #1e40af;
+        margin-bottom: 15px;
+      }
+
+      .graph-card img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 8px;
+      }
+
+      .graph-card.full {
+        grid-column: 1 / -1;
+      }
+
+      /* GPM */
+      .gpm-section {
+        background: #e0ecff;
+      }
+
+      .gpm-info {
+        background: white;
+        padding: 25px;
+        border-radius: 13px;
+        margin-bottom: 25px;
+        line-height: 1.8;
+        color: #475569;
+      }
+
+      /* ML */
+      .ml-section {
+        background: white;
+      }
+
+      .info-card {
+        background: #eff6ff;
+        padding: 25px;
+        border-radius: 13px;
+        line-height: 1.8;
+        color: #475569;
+      }
+
+      .info-card h3 {
+        color: #1e40af;
+        margin-bottom: 12px;
+      }
+
+      /* FLOOD AND ALERTS */
+      .risk-tag {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 15px;
+        background: #fef3c7;
+        color: #92400e;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .alert-card {
+        background: white;
+        border-left: 5px solid #f59e0b;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px #0000000c;
+      }
+
+      .alert-card h3 {
+        margin-bottom: 8px;
+      }
+
+      .alert-card p {
+        color: #64748b;
+        line-height: 1.6;
+        margin-bottom: 5px;
+      }
+
+      .about-box {
+        max-width: 950px;
+        margin: auto;
+        text-align: center;
+        color: #475569;
+        line-height: 1.8;
+      }
+
+      /* FOOTER */
+      footer {
+        background: #172554;
+        color: #cbd5e1;
+        text-align: center;
+        padding: 28px;
+        line-height: 1.8;
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 950px) {
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 650px) {
+        .navbar {
+          flex-direction: column;
+        }
+
+        .nav-links {
+          justify-content: center;
+          gap: 13px;
+        }
+
+        .hero {
+          padding: 60px 7%;
+        }
+
+        .hero h1 {
+          font-size: 32px;
+        }
+
+        .stats-grid,
+        .graph-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .graph-card.full {
+          grid-column: auto;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+      <div class="logo">🌧 RAINWATCH AI</div>
+
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/about/">About</a>
+        <a href="/rainfall/">Rainfall</a>
+        <a href="/gpm/">NASA GPM</a>
+        <a href="/prediction/">AI / ML</a>
+        <a href="/flood/">Flood</a>
+        <a href="/alerts/">Alerts</a>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <span class="hero-tag">AI / ML BASED WEATHER MONITORING PROJECT</span>
+
+        <h1>Heavy Rainfall Early Warning &amp; Inundation Prediction System</h1>
+
+        <p>
+          An integrated platform to analyse rainfall observations, explore
+          satellite precipitation data, study rainfall prediction models and
+          monitor flood-risk information.
+        </p>
+
+        <a href="#monitoring" class="primary-btn">
+          Explore Project Dashboard ↓
+        </a>
+      </div>
+    </section>
+
+    <!-- RAINFALL MONITORING -->
+    <section class="section" id="monitoring">
+      <div class="section-heading">
+        <h2>🌧 Rainfall Monitoring Dashboard</h2>
+        <p>Rainfall information retrieved from the project database.</p>
+      </div>
+
+      <!-- STATISTICS -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <p>Total Rainfall Records</p>
+          <h2>{{ total_records }}</h2>
+        </div>
+
+        <div class="stat-card">
+          <p>Unique Locations</p>
+          <h2>{{ total_stations }}</h2>
+        </div>
+
+        <div class="stat-card">
+          <p>High Alerts</p>
+          <h2>{{ total_high_alerts }}</h2>
+        </div>
+
+        <div class="stat-card">
+          <p>Severe Alerts</p>
+          <h2>{{ total_severe_alerts }}</h2>
+        </div>
+      </div>
+
+      <br /><br />
+
+      <!-- DAILY RAINFALL CHART -->
+      <div class="graph-grid">
+        <div class="graph-card full">
+          <h3>📊 Daily Rainfall Analysis</h3>
+
+          {% if rainfall_chart %}
+          <img
+            src="data:image/png;base64,{{ rainfall_chart }}"
+            alt="Daily Rainfall Analysis Chart"
+          />
+          {% else %}
+          <p class="empty">No rainfall data available for chart.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <br /><br />
+
+      <!-- RECENT RAINFALL TABLE -->
+      <div class="table-container">
+        <h3>Recent Rainfall Observations</h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Location</th>
+              <th>Date</th>
+              <th>Rainfall (mm)</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for record in recent_records %}
+            <tr>
+              <td>{{ record.location }}</td>
+              <td>{{ record.date|date:"d M Y" }}</td>
+              <td>{{ record.rainfall_mm|floatformat:2 }}</td>
+              <td>
+                <span class="source-tag">{{ record.source }}</span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4" class="empty">No rainfall records available.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- NASA GPM -->
+    <section class="section gpm-section" id="gpm">
+      <div class="section-heading">
+        <h2>🛰 NASA GPM Satellite Rainfall Analysis</h2>
+        <p>Madurai Region | GPM IMERG Version 07</p>
+      </div>
+
+      <div class="gpm-info">
+        <h3>Satellite Data Overview</h3>
+
+        <p>Data Source: NASA GPM IMERG Version 07</p>
+        <p>Observation Period: June 2025 - September 2025</p>
+        <p>Total Daily Observations: {{ gpm_count }}</p>
+        <p>Spatial Resolution: 0.1° × 0.1°</p>
+        <p>Data Type: Area-averaged daily precipitation rate (mm/day)</p>
+
+        {% if gpm_latest %}
+        <p>Latest available GPM date: {{ gpm_latest.date|date:"d M Y" }}</p>
+        {% endif %}
+      </div>
+
+      <div class="graph-grid">
+        <div class="graph-card">
+          <h3>Daily Rainfall Analysis</h3>
+          <img
+            src="{% static 'images/GPM_Daily_Rainfall.png' %}"
+            alt="GPM Daily Rainfall Graph"
+          />
+        </div>
+
+        <div class="graph-card">
+          <h3>Monthly Average Rainfall</h3>
+          <img
+            src="{% static 'images/GPM_Monthly_Average.png' %}"
+            alt="GPM Monthly Average Graph"
+          />
+        </div>
+
+        <div class="graph-card full">
+          <h3>Complete GPM Rainfall Analysis</h3>
+          <img
+            src="{% static 'images/GPM_Rainfall_Analysis.png' %}"
+            alt="GPM Rainfall Analysis Graph"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- AI / ML -->
+    <section class="section ml-section" id="ml">
+      <div class="section-heading">
+        <h2>🤖 AI / ML Rainfall Prediction</h2>
+        <p>Machine-learning model development and performance analysis.</p>
+      </div>
+
+      <div class="info-card">
+        <h3>Rainfall Prediction Model</h3>
+
+        <p>
+          The project uses historical rainfall observations to investigate
+          next-day rainfall prediction using machine-learning algorithms.
+        </p>
+
+        <br />
+
+        <p><strong>Models evaluated:</strong></p>
+        <p>1. Linear Regression</p>
+        <p>2. Random Forest Regression</p>
+        <p>3. Mean Baseline</p>
+
+        <br />
+
+        <p><strong>Latest improved evaluation results:</strong></p>
+
+        <p>Linear Regression MAE: 13.420 mm</p>
+        <p>Linear Regression RMSE: 19.886 mm</p>
+        <p>Linear Regression R²: -0.041</p>
+
+        <br />
+
+        <p>Random Forest MAE: 13.440 mm</p>
+        <p>Random Forest RMSE: 19.972 mm</p>
+        <p>Random Forest R²: -0.050</p>
+
+        <br />
+
+        <p>Mean Baseline MAE: 13.296 mm</p>
+        <p>Mean Baseline RMSE: 19.574 mm</p>
+        <p>Mean Baseline R²: -0.009</p>
+
+        <br />
+
+        <p>
+          <strong>Research note:</strong>
+          The current models show limited predictive performance. Their R²
+          values are negative, indicating that they do not outperform the mean
+          baseline on the evaluation dataset. Further data collection and model
+          improvement are required before operational rainfall forecasting.
+        </p>
+      </div>
+    </section>
+
+    <!-- FLOOD PREDICTION -->
+    <section class="section" id="flood">
+      <div class="section-heading">
+        <h2>🌊 Flood Risk Information</h2>
+        <p>Flood module records currently stored in the database.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <p>Total Flood Module Records</p>
+          <h2>{{ total_flood_records }}</h2>
+        </div>
+      </div>
+
+      <br /><br />
+
+      <div class="table-container">
+        <h3>Recent Flood Module Records</h3>
+
+        <p style="color: #64748b; margin: 10px 0 20px">
+          These are stored module records and may include manual test entries.
+          They are not verified live flood predictions.
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Location</th>
+              <th>Rainfall (mm)</th>
+              <th>Risk Level</th>
+              <th>Inundation (cm)</th>
+              <th>Created At</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for flood in flood_records %}
+            <tr>
+              <td>{{ flood.location }}</td>
+              <td>{{ flood.rainfall_mm|floatformat:2 }}</td>
+              <td>
+                <span class="risk-tag">{{ flood.risk_level }}</span>
+              </td>
+              <td>{{ flood.predicted_inundation_cm|floatformat:2 }}</td>
+              <td>{{ flood.created_at|date:"d M Y H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="empty">
+                No flood module records available.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ALERTS -->
+    <section class="section" id="alerts">
+      <div class="section-heading">
+        <h2>🔔 Rainfall Early Warning Alerts</h2>
+        <p>Active alert records available in the project database.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <p>Total Active Alerts</p>
+          <h2>{{ total_active_alerts }}</h2>
+        </div>
+      </div>
+
+      <br /><br />
+
+      <!-- ALERT DISTRIBUTION CHART -->
+      <div class="graph-grid">
+        <div class="graph-card full">
+          <h3>📊 Rainfall Alert Distribution</h3>
+
+          {% if alert_chart %}
+          <img
+            src="data:image/png;base64,{{ alert_chart }}"
+            alt="High and Severe Alert Distribution Chart"
+          />
+          {% else %}
+          <p class="empty">No High or Severe alerts available for chart.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <br /><br />
+
+      <h3 style="margin-bottom: 20px; color: #1e40af">Recent Active Alerts</h3>
+
+      {% for alert in active_alerts %}
+      <div class="alert-card">
+        <h3>{{ alert.location }} - {{ alert.alert_level }} Alert</h3>
+
+        <p>{{ alert.message }}</p>
+        <p>Rainfall: {{ alert.rainfall_mm|floatformat:2 }} mm</p>
+
+        <small>{{ alert.created_at|date:"d M Y H:i" }}</small>
+      </div>
+      {% empty %}
+      <div class="info-card">
+        <h3>No Active Alerts</h3>
+        <p>
+          There are currently no active alert records in the database. This does
+          not indicate that the region is free from flood risk.
+        </p>
+      </div>
+      {% endfor %}
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section" id="about">
+      <div class="section-heading">
+        <h2>About RAINWATCH AI</h2>
+      </div>
+
+      <div class="about-box">
+        <p>
+          RAINWATCH AI is an AI/ML-based integrated heavy rainfall early warning
+          and inundation prediction project using satellite precipitation data
+          and rainfall observations. The system brings together rainfall data
+          monitoring, satellite data analysis, machine-learning research, flood
+          module records and early warning information in a single platform.
+        </p>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <h3>🌧 RAINWATCH AI</h3>
+      <p>Heavy Rainfall Early Warning and Inundation Prediction System</p>
+      <p>Academic Project | AI / ML Based Weather Monitoring</p>
+    </footer>
+  </body>
+</html>

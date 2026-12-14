@@ -1,0 +1,81 @@
+{% load static %}
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NASA GPM Rainfall Dashboard</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f1f5f9;
+        margin: 0;
+        padding: 25px;
+      }
+
+      .header {
+        background: #172554;
+        color: white;
+        padding: 25px;
+        text-align: center;
+        border-radius: 12px;
+      }
+
+      .graph-card {
+        background: white;
+        margin: 25px auto;
+        padding: 20px;
+        max-width: 1000px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px #00000015;
+      }
+
+      .graph-card h2 {
+        color: #1e3a8a;
+      }
+
+      .graph-card img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="header">
+      <nav>
+        <a href="/">Home</a>
+      </nav>
+      <h1>NASA GPM Rainfall Dashboard</h1>
+      <p>Madurai Region | GPM IMERG Version 07</p>
+      <p>June 2025 - September 2025</p>
+    </div>
+
+    <div class="graph-card">
+      <h2>Daily Rainfall Analysis</h2>
+      <img
+        src="{% static 'images/GPM_Daily_Rainfall.png' %}"
+        alt="Daily GPM Rainfall Graph"
+      />
+    </div>
+
+    <div class="graph-card">
+      <h2>Monthly Average Rainfall</h2>
+      <img
+        src="{% static 'images/GPM_Monthly_Average.png' %}"
+        alt="Monthly Average Rainfall Graph"
+      />
+    </div>
+
+    <div class="graph-card">
+      <h2>GPM Rainfall Analysis</h2>
+      <img
+        src="{% static 'images/GPM_Rainfall_Analysis.png' %}"
+        alt="GPM Rainfall Analysis Graph"
+      />
+    </div>
+  </body>
+</html>

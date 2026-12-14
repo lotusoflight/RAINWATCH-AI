@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Rainfall Alerts | RAINWATCH AI</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f1f5f9;
+        color: #172554;
+      }
+
+      nav {
+        background: white;
+        padding: 18px 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        box-shadow: 0 2px 10px #00000010;
+      }
+
+      nav h2 {
+        color: #1d4ed8;
+      }
+
+      nav a {
+        text-decoration: none;
+        color: #334155;
+        font-weight: bold;
+        margin: 7px;
+      }
+
+      nav a:hover {
+        color: #2563eb;
+      }
+
+      .header {
+        background: linear-gradient(120deg, #172554, #1d4ed8);
+        color: white;
+        padding: 55px 7%;
+      }
+
+      .header h1 {
+        font-size: 36px;
+      }
+
+      .header p {
+        color: #dbeafe;
+      }
+
+      .container {
+        padding: 40px 7%;
+      }
+
+      .stats {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        max-width: 300px;
+        box-shadow: 0 3px 12px #00000010;
+        margin-bottom: 30px;
+      }
+
+      .stats h2 {
+        color: #dc2626;
+        font-size: 32px;
+      }
+
+      /* Filter Section */
+
+      .filter-section {
+        margin: 25px 0;
+      }
+
+      .filter-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .filter-btn {
+        padding: 12px 22px;
+        border: none;
+        border-radius: 8px;
+        background: white;
+        color: #334155;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 2px 8px #00000010;
+        transition: 0.2s;
+      }
+
+      .filter-btn:hover {
+        background: #dbeafe;
+      }
+
+      .filter-btn.active {
+        background: #1d4ed8;
+        color: white;
+      }
+
+      .filter-btn.high.active {
+        background: #d97706;
+      }
+
+      .filter-btn.severe.active {
+        background: #dc2626;
+      }
+
+      /* Date Filter */
+
+      .date-filter {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 25px 0;
+        padding: 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px #00000010;
+      }
+
+      .date-filter input {
+        padding: 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+
+      .reset-btn {
+        padding: 10px 16px;
+        background: #334155;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .reset-btn:hover {
+        background: #1e293b;
+      }
+
+      /* Alert Cards */
+
+      .alert-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 18px;
+        border-left: 6px solid #f59e0b;
+        box-shadow: 0 3px 12px #00000010;
+      }
+
+      .alert-card.severe-card {
+        border-left-color: #dc2626;
+      }
+
+      .alert-card h3 {
+        color: #1e40af;
+      }
+
+      .level {
+        display: inline-block;
+        padding: 6px 12px;
+        background: #fef3c7;
+        color: #b45309;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+      }
+
+      .level.severe {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
+
+      .alert-card p {
+        color: #475569;
+        line-height: 1.6;
+      }
+
+      .empty {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        color: #64748b;
+        text-align: center;
+      }
+
+      footer {
+        background: #172554;
+        color: white;
+        text-align: center;
+        padding: 25px;
+      }
+
+      @media (max-width: 600px) {
+        nav {
+          flex-direction: column;
+        }
+
+        .header h1 {
+          font-size: 28px;
+        }
+
+        .filter-buttons {
+          flex-direction: column;
+        }
+
+        .filter-btn {
+          width: 100%;
+        }
+
+        .date-filter {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .date-filter input,
+        .reset-btn {
+          width: 100%;
+          margin: 0;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Navigation -->
+
+    <nav>
+      <h2>🌧 RAINWATCH AI</h2>
+
+      <div>
+        <a href="/">Home</a>
+        <a href="/about/">About</a>
+        <a href="/rainfall/">Rainfall</a>
+        <a href="/gpm/">NASA GPM</a>
+        <a href="/prediction/">AI / ML</a>
+        <a href="/flood/">Flood</a>
+        <a href="/alerts/">Alerts</a>
+      </div>
+    </nav>
+
+    <!-- Header -->
+
+    <div class="header">
+      <h1>🔔 Rainfall Early Warning Alerts</h1>
+      <p>Monitor rainfall alert records and warning information.</p>
+    </div>
+
+    <div class="container">
+      <!-- Statistics -->
+
+      <div class="stats">
+        <p>Total Active Alerts</p>
+        <h2>{{ total_active_alerts }}</h2>
+      </div>
+
+      <h2>Active Alert Records</h2>
+
+      <!-- Alert Level Filters -->
+
+      <div class="filter-section">
+        <h3>Filter Alerts</h3>
+
+        <div class="filter-buttons">
+          <button class="filter-btn active" data-filter="all">
+            All Alerts (<span id="all-count">0</span>)
+          </button>
+
+          <button class="filter-btn high" data-filter="high">
+            High Alerts (<span id="high-count">0</span>)
+          </button>
+
+          <button class="filter-btn severe" data-filter="severe">
+            Severe Alerts (<span id="severe-count">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Date Filter -->
+
+      <div class="date-filter">
+        <label for="alert-date">
+          <strong>Filter by Date:</strong>
+        </label>
+
+        <input type="date" id="alert-date" />
+
+        <button type="button" class="reset-btn" id="reset-date">
+          Reset Date
+        </button>
+      </div>
+
+      <!-- Alert Records -->
+
+      <div id="alert-list">
+        {% for alert in active_alerts %}
+
+        <div
+          class="alert-card"
+          data-level="{{ alert.alert_level|lower }}"
+          data-created="{{ alert.created_at|date:'Y-m-d' }}"
+        >
+          <h3>{{ alert.location }}</h3>
+
+          <span class="level"> {{ alert.alert_level }} Alert </span>
+
+          <p>
+            <strong>Rainfall:</strong>
+            {{ alert.rainfall_mm|floatformat:2 }} mm
+          </p>
+
+          <p>
+            <strong>Message:</strong>
+            {{ alert.message }}
+          </p>
+
+          <p>
+            <strong>Created:</strong>
+            {{ alert.created_at|date:"d M Y, H:i" }}
+          </p>
+        </div>
+
+        {% empty %}
+
+        <div class="empty" id="no-records">
+          <h3>No Active Alert Records</h3>
+
+          <p>
+            No active alert entries are currently stored in the project
+            database.
+          </p>
+        </div>
+
+        {% endfor %}
+      </div>
+
+      <!-- No Matching Results -->
+
+      <div class="empty" id="no-filter-results" style="display: none">
+        <h3>No Matching Alerts</h3>
+
+        <p>No alerts found for the selected filters.</p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+
+    <footer>
+      <h3>RAINWATCH AI</h3>
+
+      <p>Heavy Rainfall Early Warning and Inundation Prediction System</p>
+    </footer>
+
+    <!-- JavaScript -->
+
+    <script>
+      const alertCards = document.querySelectorAll(".alert-card");
+
+      const filterButtons = document.querySelectorAll(".filter-btn");
+
+      const alertDate = document.getElementById("alert-date");
+
+      const resetDate = document.getElementById("reset-date");
+
+      const noFilterResults = document.getElementById("no-filter-results");
+
+      // Current Filter
+
+      let selectedLevel = "all";
+
+      // Count Alerts
+
+      let highCount = 0;
+      let severeCount = 0;
+
+      alertCards.forEach((card) => {
+        const level = card.dataset.level;
+
+        if (level === "high") {
+          highCount++;
+        }
+
+        if (level === "severe") {
+          severeCount++;
+
+          card.classList.add("severe-card");
+
+          card.querySelector(".level").classList.add("severe");
+        }
+      });
+
+      // Display Counts
+
+      document.getElementById("all-count").textContent = alertCards.length;
+
+      document.getElementById("high-count").textContent = highCount;
+
+      document.getElementById("severe-count").textContent = severeCount;
+
+      // Combined Level + Date Filter
+
+      function filterAlerts() {
+        let visibleCount = 0;
+
+        const selectedDate = alertDate.value;
+
+        alertCards.forEach((card) => {
+          const level = card.dataset.level;
+
+          const createdDate = card.dataset.created;
+
+          const levelMatch = selectedLevel === "all" || level === selectedLevel;
+
+          const dateMatch = selectedDate === "" || createdDate === selectedDate;
+
+          const show = levelMatch && dateMatch;
+
+          card.style.display = show ? "block" : "none";
+
+          if (show) {
+            visibleCount++;
+          }
+        });
+
+        noFilterResults.style.display =
+          visibleCount === 0 && alertCards.length > 0 ? "block" : "none";
+      }
+
+      // Alert Level Button Events
+
+      filterButtons.forEach((button) => {
+        button.addEventListener("click", function () {
+          filterButtons.forEach((btn) => {
+            btn.classList.remove("active");
+          });
+
+          this.classList.add("active");
+
+          selectedLevel = this.dataset.filter;
+
+          filterAlerts();
+        });
+      });
+
+      // Date Change Event
+
+      alertDate.addEventListener("change", function () {
+        filterAlerts();
+      });
+
+      // Reset Date
+
+      resetDate.addEventListener("click", function () {
+        alertDate.value = "";
+
+        filterAlerts();
+      });
+    </script>
+  </body>
+</html>

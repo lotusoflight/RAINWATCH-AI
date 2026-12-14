@@ -1,0 +1,259 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rainfall Monitoring | RAINWATCH AI</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: #f1f5f9;
+        color: #172554;
+      }
+
+      .navbar {
+        background: #172554;
+        color: white;
+        padding: 20px 6%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .navbar h2 {
+        color: #93c5fd;
+      }
+
+      .navbar a {
+        color: white;
+        text-decoration: none;
+        margin-left: 20px;
+      }
+
+      .container {
+        padding: 35px 6%;
+      }
+
+      .heading {
+        margin-bottom: 28px;
+      }
+
+      .heading h1 {
+        font-size: 30px;
+        margin-bottom: 10px;
+      }
+
+      .heading p {
+        color: #64748b;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .card {
+        background: white;
+        padding: 25px;
+        border-radius: 13px;
+        box-shadow: 0 3px 12px #0000000c;
+        border-left: 5px solid #2563eb;
+      }
+
+      .card:nth-child(2) {
+        border-left-color: #0d9488;
+      }
+
+      .card:nth-child(3) {
+        border-left-color: #8b5cf6;
+      }
+
+      .card:nth-child(4) {
+        border-left-color: #f59e0b;
+      }
+
+      .card p {
+        color: #64748b;
+        margin-bottom: 14px;
+        font-size: 14px;
+      }
+
+      .card h2 {
+        font-size: 30px;
+        color: #1e3a8a;
+      }
+
+      .table-section {
+        background: white;
+        padding: 25px;
+        border-radius: 13px;
+        box-shadow: 0 3px 12px #0000000c;
+        overflow-x: auto;
+      }
+
+      .table-section h2 {
+        margin-bottom: 20px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+      }
+
+      th,
+      td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      th {
+        background: #eff6ff;
+        color: #1e40af;
+      }
+
+      tr:hover {
+        background: #f8fafc;
+      }
+
+      .source {
+        background: #dbeafe;
+        color: #1d4ed8;
+        padding: 5px 9px;
+        border-radius: 15px;
+        font-size: 12px;
+      }
+
+      .empty {
+        text-align: center;
+        color: #64748b;
+        padding: 25px;
+      }
+
+      footer {
+        text-align: center;
+        padding: 25px;
+        color: #64748b;
+      }
+
+      @media (max-width: 950px) {
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 550px) {
+        .stats {
+          grid-template-columns: 1fr;
+        }
+
+        .navbar {
+          flex-direction: column;
+        }
+
+        .navbar a {
+          margin: 0 7px;
+        }
+
+        .heading h1 {
+          font-size: 25px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <h2>🌧 RAINWATCH AI</h2>
+
+      <div>
+        <a href="/">Home</a>
+        <a href="/api/rainfall/dashboard/">GPM Dashboard</a>
+        <a href="/api/rainfall/">Rainfall API</a>
+      </div>
+    </nav>
+
+    <main class="container">
+      <div class="heading">
+        <h1>Rainfall Monitoring Dashboard</h1>
+        <p>Historical rainfall observations and data-source overview</p>
+      </div>
+
+      <section class="stats">
+        <div class="card">
+          <p>Total Rainfall Records</p>
+          <h2>{{ total_records }}</h2>
+        </div>
+
+        <div class="card">
+          <p>Unique Locations</p>
+          <h2>{{ total_stations }}</h2>
+        </div>
+
+        <div class="card">
+          <p>Data Sources</p>
+          <h2>{{ total_sources }}</h2>
+        </div>
+
+        <div class="card">
+          <p>Latest Rainfall</p>
+          {% if latest_record %}
+          <h2>{{ latest_record.rainfall_mm|floatformat:2 }} mm</h2>
+          {% else %}
+          <h2>--</h2>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="table-section">
+        <h2>Recent Rainfall Observations</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Location / Station</th>
+              <th>Date</th>
+              <th>Rainfall (mm)</th>
+              <th>Data Source</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for record in recent_records %}
+            <tr>
+              <td>{{ record.location }}</td>
+              <td>{{ record.date|date:"d M Y" }}</td>
+              <td>{{ record.rainfall_mm|floatformat:2 }}</td>
+              <td>
+                <span class="source">{{ record.source }}</span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4" class="empty">No rainfall records available.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer>
+      RAINWATCH AI | Heavy Rainfall Early Warning and Inundation Prediction
+      System
+    </footer>
+  </body>
+</html>
