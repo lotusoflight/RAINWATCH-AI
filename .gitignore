@@ -22,6 +22,7 @@ staticfiles/
 # ML model files
 *.joblib
 *.pkl
+!backend/rainfall/ml_models/experimental_rainfall_model.joblib
 
 # IDE
 .vscode/

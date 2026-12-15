@@ -1,4 +1,7 @@
-
+from pathlib import Path
+import joblib
+import numpy as np
+import pandas as pd
 from django.shortcuts import render
 
 from rest_framework import generics
@@ -311,8 +314,123 @@ def gpm_page(request):
 # AI / ML Prediction Page
 def prediction_page(request):
 
-    return render(request, 'prediction.html')
+    model_file = (
+        Path(__file__).resolve().parent
+        / "ml_models"
+        / "experimental_rainfall_model.joblib"
+    )
 
+    context = {
+        'model_available': False,
+        'error': None,
+        'result': None,
+        'stations': [],
+        'training_records': 0,
+    'months': [
+       (1, 'January'),
+       (2, 'February'),
+       (3, 'March'),
+       (4, 'April'),
+       (5, 'May'),
+       (6, 'June'),
+       (7, 'July'),
+       (8, 'August'),
+       (9, 'September'),
+       (10, 'October'),
+       (11, 'November'),
+       (12, 'December'),
+  ],
+    }
+
+    try:
+        if not model_file.exists():
+            raise FileNotFoundError(
+                "Experimental model file not found."
+            )
+
+        model_bundle = joblib.load(model_file)
+
+        pipeline = model_bundle['pipeline']
+        station_coordinates = model_bundle['station_coordinates']
+
+        context['model_available'] = True
+        context['stations'] = sorted(station_coordinates.keys())
+        context['training_records'] = model_bundle['training_records']
+
+        if request.method == 'POST':
+
+            station = request.POST.get('station', '').strip()
+
+            if station not in station_coordinates:
+                raise ValueError("Please select a valid station.")
+
+            def get_rainfall(field):
+                value = float(request.POST.get(field, ''))
+
+                if not np.isfinite(value) or value < 0 or value > 1000:
+                    raise ValueError(
+                        "Rainfall must be between 0 and 1000 mm."
+                    )
+
+                return value
+
+            day1 = get_rainfall('day1_rainfall')
+            day2 = get_rainfall('day2_rainfall')
+            day3 = get_rainfall('day3_rainfall')
+
+            month = int(request.POST.get('month', ''))
+
+            if month < 1 or month > 12:
+                raise ValueError("Please select a valid month.")
+
+            latitude = station_coordinates[station]['latitude']
+            longitude = station_coordinates[station]['longitude']
+
+            input_data = pd.DataFrame([{
+                'station': station,
+                'latitude': latitude,
+                'longitude': longitude,
+                'day1_rainfall': day1,
+                'day2_rainfall': day2,
+                'day3_rainfall': day3,
+                'month_sin': np.sin(2 * np.pi * month / 12),
+                'month_cos': np.cos(2 * np.pi * month / 12),
+                'recent_mean': np.mean([day1, day2, day3]),
+                'recent_max': max(day1, day2, day3),
+                'rainfall_change': day3 - day1,
+            }])
+
+            predicted_rainfall = float(
+                pipeline.predict(input_data)[0]
+            )
+
+            predicted_rainfall = max(0, predicted_rainfall)
+
+            if predicted_rainfall < 35:
+                category = 'Low'
+            elif predicted_rainfall < 64.5:
+                category = 'Moderate'
+            elif predicted_rainfall <= 115.5:
+                category = 'High'
+            else:
+                category = 'Severe'
+
+            context['result'] = {
+                'station': station,
+                'rainfall': round(predicted_rainfall, 2),
+                'category': category,
+            }
+
+    except (ValueError, TypeError, KeyError) as exc:
+        context['error'] = str(exc)
+
+    except Exception:
+        context['model_available'] = False
+        context['error'] = (
+            "The experimental model could not be loaded or used."
+        )
+
+    return render(request, 'prediction.html', context)
 
 # Flood Prediction Page
 def flood_page(request):
